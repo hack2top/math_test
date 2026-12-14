@@ -1,0 +1,8 @@
+{
+  "name": "math-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "mongodb": "^6.10.0" }
+}

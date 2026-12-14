@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тесты по математике</title>
+<style>
+  :root { --ink: #1e1b3a; --soft: #6b6890; --main: #5b4bdb; --main2: #8b5cf6; --line: #e6e3f7; --tint: #f4f2ff;
+          --good: #0f9d6b; --bad: #e0455a; --sun: #ffc94d; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 32px 14px;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); line-height: 1.45;
+         background: radial-gradient(900px 500px at 0% 0%, #8b5cf6 0%, transparent 60%),
+                     radial-gradient(800px 600px at 100% 100%, #22b8cf 0%, transparent 60%), #3b2f9e;
+         background-attachment: fixed; }
+  .card { width: 100%; max-width: 600px; background: #fff; border-radius: 28px; padding: 28px;
+          box-shadow: 0 30px 70px rgba(18, 10, 70, .35); }
+  body.wide .card { max-width: 960px; }
+  section:not(.hidden) { animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  h1 { margin: 0 0 18px; font-size: 26px; text-align: center; letter-spacing: -.02em; }
+  h2 { font-size: 19px; margin: 30px 0 10px; }
+  h3 { margin: 22px 0 8px; }
+
+  .hero { position: relative; overflow: hidden; border-radius: 20px; padding: 30px 24px; color: #fff; text-align: center;
+          background: linear-gradient(135deg, var(--main), var(--main2)); margin-bottom: 8px; }
+  .hero h1 { margin: 0; font-size: 30px; position: relative; }
+  .hero p { margin: 6px 0 0; opacity: .88; position: relative; }
+  .hero i { position: absolute; font-style: normal; font-weight: 800; opacity: .18; font-size: 64px; line-height: 1; }
+  .hero i:nth-of-type(1) { left: 12px; top: 6px; transform: rotate(-15deg); }
+  .hero i:nth-of-type(2) { right: 14px; top: 2px; transform: rotate(12deg); }
+  .hero i:nth-of-type(3) { left: 46px; bottom: -14px; transform: rotate(10deg); font-size: 52px; }
+  .hero i:nth-of-type(4) { right: 48px; bottom: -10px; transform: rotate(-12deg); font-size: 52px; }
+
+  label, .label { display: block; margin: 18px 0 8px; font-weight: 700; font-size: 14px; color: var(--soft); }
+  button { font: inherit; cursor: pointer; color: inherit; border-radius: 14px; border: 2px solid var(--line); background: #fff;
+           padding: 13px 16px; transition: transform .15s, box-shadow .15s, border-color .15s, background-color .15s; }
+  button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--main2); box-shadow: 0 8px 18px rgba(91, 75, 219, .16); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  input, select { width: 100%; font: inherit; color: var(--ink); padding: 13px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--tint); }
+  input:focus, select:focus { border-color: var(--main); background: #fff; }
+  select:disabled { opacity: .6; }
+
+  .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .classes button { padding: 14px 4px; }
+  .classes b { display: block; font-size: 34px; line-height: 1.1; color: var(--main); }
+  .classes span { font-size: 13px; color: var(--soft); }
+  .classes button.selected { background: linear-gradient(135deg, var(--main), var(--main2)); border-color: transparent; box-shadow: 0 10px 22px rgba(91, 75, 219, .35); }
+  .classes button.selected b, .classes button.selected span { color: #fff; }
+
+  .main-btn { width: 100%; margin-top: 22px; border-color: transparent; color: #fff; font-weight: 700; padding: 15px;
+              background: linear-gradient(135deg, var(--main), var(--main2)); }
+  .main-btn:hover:not(:disabled) { border-color: transparent; }
+  .main-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .main-btn.alt { background: var(--tint); color: var(--main); margin-top: 10px; }
+
+  .top { display: flex; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 14px; }
+  .bar { height: 10px; background: var(--tint); border-radius: 10px; margin: 10px 0 22px; overflow: hidden; }
+  .bar div { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--main), #22b8cf); transition: width .4s; }
+  #topicName { display: inline-block; background: var(--tint); color: var(--main); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 12px; }
+  .question { font-size: 23px; font-weight: 800; margin: 14px 0 20px; overflow-wrap: anywhere; }
+  .answers { counter-reset: opt; }
+  .answers button { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 10px; font-size: 18px; }
+  .answers button::before { counter-increment: opt; content: counter(opt, upper-alpha); flex: none; width: 34px; height: 34px;
+                            display: grid; place-items: center; border-radius: 10px; background: var(--tint); color: var(--main); font-weight: 800; font-size: 15px; }
+  .answers button.selected { border-color: var(--main); background: var(--tint); }
+  .answers button.selected::before { background: var(--main); color: #fff; }
+
+  .ring { --p: 0; width: 190px; height: 190px; margin: 6px auto 14px; border-radius: 50%; display: grid; place-items: center;
+          background: conic-gradient(var(--main) calc(var(--p) * 1%), var(--tint) 0); }
+  .ring > div { width: 154px; height: 154px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .score { font-size: 38px; font-weight: 800; }
+  .center { text-align: center; }
+  #mark { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
+  .item { border: 1px solid #c9eee0; border-left: 6px solid var(--good); background: #f1fcf7; border-radius: 14px; padding: 12px 16px; margin-top: 10px; }
+  .item.wrong { border-color: #f8d0d6; border-left-color: var(--bad); background: #fff4f5; }
+  .hidden { display: none; }
+
+  .muted { color: var(--soft); font-size: 14px; }
+  #sourceNote { text-align: center; }
+  .error { color: var(--bad); min-height: 20px; margin-top: 10px; text-align: center; font-weight: 600; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .tile { border-radius: 18px; padding: 16px; color: #fff; background: linear-gradient(135deg, #5b4bdb, #8b5cf6); }
+  .tile:nth-child(2) { background: linear-gradient(135deg, #0b7f99, #1aa6bd); }
+  .tile:nth-child(3) { background: linear-gradient(135deg, #0b7a55, #14a876); }
+  .tile:nth-child(4) { background: linear-gradient(135deg, #c92f55, #ee6a5f); }
+  .tile b { display: block; font-size: 34px; }
+  .tile span { font-size: 13px; opacity: .92; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filters > * { flex: 1; min-width: 160px; width: auto; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { background: var(--tint); color: var(--soft); font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: #faf9ff; }
+  button.link { border: 0; padding: 0; background: none; color: var(--main); font-weight: 700; text-align: left; }
+  button.link:hover:not(:disabled) { box-shadow: none; text-decoration: underline; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-weight: 800; }
+  .badge.good { background: #dcf7ec; color: #0a6b49; }
+  .badge.mid { background: #fff0cc; color: #8a5a00; }
+  .badge.low { background: #ffe1e5; color: #a81f36; }
+  .meter { height: 7px; width: 120px; background: var(--line); border-radius: 7px; margin-top: 5px; overflow: hidden; }
+  .meter div { height: 100%; }
+  .meter .good { background: var(--good); }
+  .meter .mid { background: #e59a0c; }
+  .meter .low { background: var(--bad); }
+
+  @media (max-width: 480px) {
+    body { padding: 10px; }
+    .card { padding: 18px; border-radius: 22px; }
+    .hero h1 { font-size: 24px; }
+    .hero i { font-size: 40px !important; }
+    .question { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <section id="start">
+    <div class="hero">
+      <i aria-hidden="true">π</i><i aria-hidden="true">√</i><i aria-hidden="true">÷</i><i aria-hidden="true">x²</i>
+      <h1>Тесты по математике</h1>
+      <p>Выбери класс, тему и проверь себя</p>
+    </div>
+    <div class="label">Выберите класс</div>
+    <div class="classes" id="classes"></div>
+    <label for="name">Ваше имя</label>
+    <div id="nameBox"></div>
+    <label for="topic">Тема</label>
+    <select id="topic"></select>
+    <label for="count">Количество вопросов</label>
+    <select id="count"><option>10</option><option>20</option><option>30</option></select>
+    <button class="main-btn" id="startBtn" disabled>Начать тест</button>
+    <button class="main-btn alt" id="teacherBtn">Кабинет учителя</button>
+  </section>
+
+  <section id="login" class="hidden">
+    <h1>Кабинет учителя</h1>
+    <form id="loginForm">
+      <label for="tLogin">Логин</label>
+      <input id="tLogin" autocomplete="username" required>
+      <label for="tPassword">Пароль</label>
+      <input id="tPassword" type="password" autocomplete="current-password" required>
+      <button class="main-btn" type="submit">Войти</button>
+    </form>
+    <div class="error" id="loginError"></div>
+    <button class="main-btn alt" id="loginBack">Назад</button>
+  </section>
+
+  <section id="teacher" class="hidden">
+    <h1>Успеваемость учеников</h1>
+    <div class="muted" id="sourceNote"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="filters">
+      <select id="fGrade"><option value="">Все классы</option><option value="5">5 класс</option><option value="6">6 класс</option><option value="8">8 класс</option></select>
+      <input id="fSearch" placeholder="Поиск по имени">
+      <select id="fSort"><option value="name">По алфавиту</option><option value="best">Сначала лучшие</option><option value="worst">Сначала слабые</option></select>
+    </div>
+    <div id="studentTable"></div>
+    <div id="detail"></div>
+    <div id="weak"></div>
+    <button class="main-btn" id="refreshBtn">Обновить</button>
+    <button class="main-btn alt" id="csvBtn">Скачать таблицу для Excel</button>
+    <button class="main-btn alt" id="clearBtn">Очистить результаты на этом устройстве</button>
+    <button class="main-btn alt" id="logoutBtn">Выйти</button>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="top"><span id="who"></span><span id="counter"></span></div>
+    <div class="bar"><div id="progress"></div></div>
+    <div class="top" id="topicName"></div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <button class="main-btn" id="nextBtn" disabled>Далее</button>
+    <button class="main-btn alt" id="exitBtn">Выйти из теста</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <h1 id="resultTitle"></h1>
+    <div class="ring" id="ring"><div><div class="score" id="score"></div></div></div>
+    <div class="center" id="mark"></div>
+    <div class="center muted" id="saveStatus"></div>
+    <div id="review"></div>
+    <button class="main-btn" id="retryBtn">Ещё тест по этой теме (новые числа)</button>
+    <button class="main-btn alt" id="againBtn">На главный экран</button>
+  </section>
+</div>
+
+<script>
+// СПИСОК УЧЕНИКОВ. Если оставить пустым [], имя вводится вручную.
+// Пример: "5": ["Али Каримов", "Мария Ким"]
+const STUDENTS = { "5": [], "6": [], "8": [] };
+
+// Адрес сервера: результаты со всех устройств сохраняются в базе.
+const SERVER_URL = "/api";
+// Логин и пароль учителя проверяет сервер (server.js), здесь пароля нет.
+const TEACHER = { login: "Кадирова Адиля Рашидовна", password: "" };
+
+/* ===== ПОМОЩНИКИ ===== */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const NZ = (a, b) => R(a, b) || b;
+const pick = list => list[R(0, list.length - 1)];
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const lcm = (a, b) => a / gcd(a, b) * b;
+const clean = x => Number(x.toFixed(6));
+const n = x => String(clean(x)).replace("-", "−").replace(".", ",");
+const par = x => x < 0 ? "(" + n(x) + ")" : n(x);
+const sign = x => (x < 0 ? "− " : "+ ") + n(Math.abs(x));
+const sup = k => String(k).split("").map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("");
+const F = (p, q) => {
+  if (q < 0) { p = -p; q = -q; }
+  const d = gcd(p, q) || 1;
+  return n(p / d) + (q / d === 1 ? "" : "/" + q / d);
+};
+// многочлен: poly([1,"x²"], [-5,"x"], [6,""])
+const poly = (...terms) => terms.filter(t => t[0] !== 0).map(([c, v], i) => {
+  const body = (Math.abs(c) === 1 && v ? "" : n(Math.abs(c))) + v;
+  return i === 0 ? (c < 0 ? "−" : "") + body : (c < 0 ? " − " : " + ") + body;
+}).join("") || "0";
+const lin = (a, b, v = "x") => poly([a, v], [b, ""]);
+
+// вопрос: текст, правильный ответ, неправильные ответы
+const Q = (q, c, wrong) => ({ q, c, w: shuffle([...new Set(wrong)].filter(x => x !== c)).slice(0, 3) });
+// числовой ответ (недостающие варианты подбираются рядом с правильным)
+const N = (q, ans, wrong = [], unit = "") => {
+  const c = n(ans) + unit;
+  const set = new Set(wrong.map(x => n(x) + unit));
+  set.delete(c);
+  const dec = (String(clean(ans)).split(".")[1] || "").length;
+  const step = Math.pow(10, -dec);
+  for (let k = 1; set.size < 3; k++) {
+    const v = ans + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
+    if (ans < 0 || v >= 0) set.add(n(v) + unit);
+  }
+  return Q(q, c, [...set]);
+};
+// ответ-дробь p/q
+const Fr = (q, p, d, wrong = []) => {
+  const c = F(p, d);
+  const set = new Set(wrong.filter(w => w[1] !== 0).map(w => F(w[0], w[1])));
+  set.delete(c);
+  for (let k = 1; set.size < 3; k++) { const v = F(p + k, d); if (v !== c) set.add(v); }
+  return Q(q, c, [...set]);
+};
+// выбрать один из нескольких видов вопроса
+const any = (...gens) => () => pick(gens)();
+// готовые вопросы: [вопрос, правильный, неправ., неправ., неправ.]
+const bank = rows => () => { const [q, c, ...w] = pick(rows); return Q(q, c, w); };
+
+/* ===== 5 КЛАСС ===== */
+const T5 = [
+["Сложение и вычитание натуральных чисел", any(
+  () => { const a = R(100, 9999), b = R(100, 9999); return N(`Вычислите: ${a} + ${b}`, a + b, [a + b + 10, a + b - 100]); },
+  () => { const b = R(100, 5000), a = b + R(50, 5000); return N(`Вычислите: ${a} − ${b}`, a - b, [a - b + 10, a - b + 100]); })],
+["Умножение и деление", any(
+  () => { const a = R(12, 99), b = R(3, 49); return N(`Вычислите: ${a} · ${b}`, a * b, [a * b + 10, a * b - a, a * b + b]); },
+  () => { const b = R(3, 25), c = R(11, 90); return N(`Вычислите: ${b * c} : ${b}`, c, [c + 10, c - 1]); },
+  () => { const b = R(6, 20), c = R(5, 60), r = R(1, b - 1); return N(`Найдите остаток от деления ${b * c + r} на ${b}`, r); })],
+["Порядок действий", any(
+  () => { const a = R(5, 90), b = R(2, 15), c = R(2, 15); return N(`Вычислите: ${a} + ${b} · ${c}`, a + b * c, [(a + b) * c]); },
+  () => { const a = R(5, 30), b = R(5, 30), c = R(2, 12); return N(`Вычислите: (${a} + ${b}) · ${c}`, (a + b) * c, [a + b * c]); },
+  () => { const c = R(2, 9), k = R(2, 30), m = R(100, 500); return N(`Вычислите: ${m} − ${c * k} : ${c}`, m - k, [m + k, m - c * k]); })],
+["Уравнения", any(
+  () => { const x = R(5, 300), a = R(5, 300); return N(`Решите уравнение: x + ${a} = ${x + a}`, x, [x + 2 * a]); },
+  () => { const x = R(100, 500), a = R(5, 99); return N(`Решите уравнение: x − ${a} = ${x - a}`, x, [x - 2 * a]); },
+  () => { const x = R(3, 40), a = R(3, 15); return N(`Решите уравнение: ${a} · x = ${a * x}`, x, [a * x - a, a * a * x]); },
+  () => { const x = R(3, 40), a = R(2, 9), b = R(5, 60); return N(`Решите уравнение: ${a}x + ${b} = ${a * x + b}`, x, [a * x]); })],
+["Обыкновенные дроби", any(
+  () => { const d = R(5, 25), a = R(1, d - 2), b = R(1, d - 1 - a); return Fr(`Вычислите: ${a}/${d} + ${b}/${d}`, a + b, d, [[a + b, 2 * d], [a * b, d]]); },
+  () => { const d = R(5, 25), a = R(2, d - 1), b = R(1, a - 1); return Fr(`Вычислите: ${a}/${d} − ${b}/${d}`, a - b, d, [[a + b, d], [a - b, 2 * d]]); },
+  () => { const d = R(3, 12), k = R(2, 9), a = R(1, d - 1); return N(`Найдите ${a}/${d} от числа ${d * k}`, a * k, [k, d * k - a * k]); },
+  () => { const d = R(3, 12), w = R(1, 9), r = R(1, d - 1); return Fr(`Переведите в неправильную дробь (ответ можно сократить): ${w} целых ${r}/${d}`, w * d + r, d, [[w + r, d], [w * r + d, d]]); })],
+["Десятичные дроби: сложение и вычитание", any(
+  () => { const a = R(11, 999) / 10, b = R(101, 9999) / 100; return N(`Вычислите: ${n(a)} + ${n(b)}`, a + b, [a + b + 1, a + b - 0.1]); },
+  () => { const b = R(101, 4999) / 100, a = b + R(11, 500) / 10; return N(`Вычислите: ${n(a)} − ${n(b)}`, a - b, [a - b + 1, a - b + 0.1]); })],
+["Десятичные дроби: умножение и деление", any(
+  () => { const a = R(11, 99) / 10, b = R(2, 25); return N(`Вычислите: ${n(a)} · ${b}`, a * b, [a * b * 10, a * b / 10]); },
+  () => { const c = R(11, 99) / 10, b = R(2, 12); return N(`Вычислите: ${n(c * b)} : ${b}`, c, [c * 10, c / 10]); },
+  () => { const a = R(101, 9999) / 100, k = pick([10, 100, 1000]); return N(`Вычислите: ${n(a)} · ${k}`, a * k, [a * k * 10, a * k / 10, a / k]); })],
+["Проценты", any(
+  () => { const p = pick([1, 5, 10, 15, 20, 25, 30, 40, 50, 75]), m = R(1, 30) * 100; return N(`Найдите ${p}% от ${m}`, m * p / 100, [m * p / 10, m - m * p / 100]); },
+  () => { const p = pick([5, 10, 20, 25, 50]), m = R(2, 30) * 100; return N(`${p}% числа равны ${m * p / 100}. Найдите это число`, m, [m * p / 100 * p, m * 10]); })],
+["Периметр, площадь и объём", any(
+  () => { const a = R(3, 40), b = R(3, 40); return N(`Периметр прямоугольника со сторонами ${a} см и ${b} см равен`, 2 * (a + b), [a + b, a * b], " см"); },
+  () => { const a = R(3, 40), b = R(3, 40); return N(`Площадь прямоугольника со сторонами ${a} см и ${b} см равна`, a * b, [2 * (a + b), a + b], " см²"); },
+  () => { const a = R(3, 30); return N(`Периметр квадрата равен ${4 * a} см. Найдите его площадь`, a * a, [4 * a, 16 * a * a], " см²"); },
+  () => { const a = R(2, 12), b = R(2, 12), c = R(2, 12); return N(`Объём прямоугольного параллелепипеда ${a} × ${b} × ${c} см равен`, a * b * c, [a + b + c, a * b + c], " см³"); })],
+["Единицы измерения", any(
+  () => { const h = R(1, 9), m = R(1, 59); return N(`Сколько минут в ${h} ч ${m} мин?`, h * 60 + m, [h * 100 + m]); },
+  () => { const a = R(1, 30), b = R(1, 999); return N(`Сколько метров в ${a} км ${b} м?`, a * 1000 + b, [a * 100 + b, a * 10000 + b]); },
+  () => { const a = R(1, 30), b = R(1, 99); return N(`Сколько килограммов в ${a} ц ${b} кг?`, a * 100 + b, [a * 1000 + b, a * 10 + b]); })],
+["Задачи на движение и среднее", any(
+  () => { const v = R(4, 90), t = R(2, 9); return N(`Скорость ${v} км/ч, время ${t} ч. Какое расстояние пройдено?`, v * t, [v + t], " км"); },
+  () => { const v = R(4, 90), t = R(2, 9); return N(`За ${t} ч пройдено ${v * t} км. Найдите скорость`, v, [v * t - t], " км/ч"); },
+  () => { const m = R(20, 80), d = R(1, 15), e = R(1, 15); return N(`Среднее арифметическое чисел ${m - d}, ${m + e}, ${m + d - e} равно`, m, [3 * m]); })]
+];
+
+/* ===== 6 КЛАСС ===== */
+const T6 = [
+["Делимость чисел", any(
+  () => { const d = pick([3, 4, 5, 9]), good = d * R(20, 300); const w = new Set(); while (w.size < 3) { const x = R(60, 2000); if (x % d) w.add(String(x)); } return Q(`Какое из чисел делится на ${d}?`, String(good), [...w]); },
+  () => { const k = R(2, 30), a = R(2, 9), b = R(2, 9); const x = k * a, y = k * b; return N(`Найдите НОД(${x}; ${y})`, gcd(x, y), [lcm(x, y), k + 1]); },
+  () => { const a = R(4, 30), b = R(4, 30); return N(`Найдите НОК(${a}; ${b})`, lcm(a, b), [a * b, gcd(a, b), a + b]); })],
+["Сложение и вычитание дробей", () => {
+  const b = R(2, 12), d = R(2, 12), a = R(1, 11), c = R(1, 11), s = pick([1, -1]);
+  return Fr(`Вычислите: ${a}/${b} ${s > 0 ? "+" : "−"} ${c}/${d}`, a * d + s * c * b, b * d, [[a + s * c, b + d], [a + s * c, b * d], [a * d - s * c * b, b * d]]);
+}],
+["Умножение и деление дробей", any(
+  () => { const a = R(1, 12), b = R(2, 12), c = R(1, 12), d = R(2, 12); return Fr(`Вычислите: ${a}/${b} · ${c}/${d}`, a * c, b * d, [[a * d, b * c], [a + c, b + d]]); },
+  () => { const a = R(1, 12), b = R(2, 12), c = R(1, 12), d = R(2, 12); return Fr(`Вычислите: ${a}/${b} : ${c}/${d}`, a * d, b * c, [[a * c, b * d], [b * c, a * d]]); })],
+["Отношения и пропорции", any(
+  () => { const k = R(2, 15), a = R(2, 12), b = R(2, 12); return N(`Решите пропорцию: x : ${b} = ${a * k} : ${b * k}`, a, [a * k, b]); },
+  () => { const a = R(2, 9), b = R(2, 9), k = R(3, 30); return N(`Число ${(a + b) * k} разделили в отношении ${a} : ${b}. Найдите первую часть`, a * k, [b * k, a * b]); },
+  () => { const p = R(2, 9), a = R(2, 12), m = R(2, 12); return N(`${a} кг товара стоят ${a * p} тыс. сумов. Сколько стоят ${m} кг (тыс. сумов)?`, m * p, [a * m, a * p + m]); })],
+["Проценты", any(
+  () => { const p = pick([10, 20, 25, 30, 40, 50]), m = R(2, 40) * 100, up = pick([true, false]); return N(`Цену ${m} сумов ${up ? "повысили" : "снизили"} на ${p}%. Новая цена (сумов)?`, m * (100 + (up ? p : -p)) / 100, [up ? m + p : m - p, m * p / 100]); },
+  () => { const p = pick([5, 10, 20, 25, 40, 50, 60, 75]), m = R(1, 20) * 20; return N(`Сколько процентов составляет ${m * p / 100} от ${m}?`, p, [100 - p, p * 10], "%"); })],
+["Положительные и отрицательные числа", any(
+  () => { const a = R(-60, 60), b = R(-60, 60); return N(`Вычислите: ${n(a)} + ${par(b)}`, a + b, [a - b, -(a + b), b - a]); },
+  () => { const a = R(-60, 60), b = R(-60, 60); return N(`Вычислите: ${n(a)} − ${par(b)}`, a - b, [a + b, b - a]); },
+  () => { const a = NZ(-15, 15), b = NZ(-15, 15); return N(`Вычислите: ${par(a)} · ${par(b)}`, a * b, [-a * b, a + b]); },
+  () => { const c = NZ(-15, 15), b = NZ(-12, 12); return N(`Вычислите: ${par(b * c)} : ${par(b)}`, c, [-c, c + 2]); })],
+["Модуль и сравнение чисел", any(
+  () => { const a = NZ(-200, 200), b = NZ(-200, 200); return N(`Вычислите: |${n(a)}| + |${n(b)}|`, Math.abs(a) + Math.abs(b), [a + b, Math.abs(a + b)]); },
+  () => { const set = new Set(); while (set.size < 4) set.add(R(-50, 50)); const v = [...set], max = pick([true, false]); const c = max ? Math.max(...v) : Math.min(...v); return Q(`Найдите ${max ? "наибольшее" : "наименьшее"} число: ${v.map(n).join("; ")}`, n(c), v.map(n)); })],
+["Преобразование выражений", any(
+  () => { const a = NZ(-12, 12), b = NZ(-12, 12); if (a + b === 0) return Q("Упростите: 5x − 5x", "0", ["x", "10x", "−10x"]); return Q(`Упростите: ${poly([a, "x"], [b, "x"])}`, poly([a + b, "x"]), [poly([a - b, "x"]), poly([a * b, "x"]), poly([a + b, "x²"]), poly([a + b + 1, "x"])]); },
+  () => { const k = NZ(-9, 9), a = R(1, 9), b = NZ(-9, 9); return Q(`Раскройте скобки: ${n(k)}(${lin(a, b)})`, lin(k * a, k * b), [lin(k * a, b), lin(k * a, -k * b), lin(-k * a, k * b), lin(k + a, k + b)]); })],
+["Линейные уравнения", any(
+  () => { const x = NZ(-15, 15), a = R(2, 9), b = NZ(-30, 30); return N(`Решите уравнение: ${lin(a, b)} = ${n(a * x + b)}`, x, [-x, a * x]); },
+  () => { const x = NZ(-12, 12), a = R(5, 12), c = R(1, 4), b = NZ(-30, 30), d = (a - c) * x + b; return N(`Решите уравнение: ${lin(a, b)} = ${lin(c, d)}`, x, [-x, x + a]); })],
+["Координаты на плоскости", () => {
+  const x = NZ(-20, 20); let y = NZ(-20, 20); while (Math.abs(x) === Math.abs(y)) y = NZ(-20, 20);
+  if (pick([true, false])) { const names = ["I", "II", "III", "IV"], k = x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2); return Q(`В какой четверти лежит точка (${n(x)}; ${n(y)})?`, names[k], names); }
+  const axis = pick(["Ox", "Oy"]), p = (a, b) => `(${n(a)}; ${n(b)})`;
+  return Q(`Точка, симметричная точке ${p(x, y)} относительно оси ${axis}`, axis === "Ox" ? p(x, -y) : p(-x, y), [p(-x, -y), p(y, x), axis === "Ox" ? p(-x, y) : p(x, -y)]);
+}],
+["Окружность и круг (π ≈ 3,14)", any(
+  () => { const r = R(2, 40); return N(`Длина окружности радиуса ${r} см`, 6.28 * r, [3.14 * r, 3.14 * r * r], " см"); },
+  () => { const r = R(2, 30); return N(`Площадь круга радиуса ${r} см`, 3.14 * r * r, [6.28 * r, 3.14 * 4 * r * r], " см²"); })]
+];
+
+/* ===== 8 КЛАСС: по параграфам учебника Алимова ===== */
+const sq = k => k * k;
+const ineq = (s, v) => `x ${s} ${v}`;
+const flip = { ">": "<", "<": ">", "≥": "≤", "≤": "≥" };
+const roots = (a, b) => a === b ? `x = ${n(a)}` : `${n(Math.min(a, b))} и ${n(Math.max(a, b))}`;
+const twoRoots = () => { let p = NZ(-12, 12), q = NZ(-12, 12); while (p === q || p === -q) q = NZ(-12, 12); return [p, q]; };
+const rootWrong = (p, q) => [roots(-p, -q), roots(p, -q), roots(-p, q), roots(p + 1, q - 1), roots(p + 1, q + 1), roots(p - 1, q)];
+
+const T8 = [
+["Повторение курса 7 класса", any(
+  () => { const a = R(2, 30); return Q(`Разложите на множители: x² − ${a * a}`, `(x − ${a})(x + ${a})`, [`(x − ${a})²`, `(x + ${a})²`, `(x − ${a * a})(x + 1)`]); },
+  () => { const a = NZ(-15, 15); return Q(`Раскройте скобки: (x ${sign(a)})²`, poly([1, "x²"], [2 * a, "x"], [a * a, ""]), [poly([1, "x²"], [a * a, ""]), poly([1, "x²"], [a, "x"], [a * a, ""]), poly([1, "x²"], [-2 * a, "x"], [a * a, ""])]); })],
+["§1. Алгебраические выражения", any(
+  () => { const a = NZ(-9, 9), b = NZ(-9, 9), x = NZ(-8, 8); return N(`Найдите значение ${poly([a, "x²"], [b, "x"])} при x = ${n(x)}`, a * x * x + b * x, [a * x * x - b * x, -a * x * x + b * x]); },
+  () => { const a = NZ(-20, 20); return Q(`При каком значении x выражение 5 / (x ${sign(-a)}) не имеет смысла?`, n(a), [n(-a), "0", "5", n(a + 1)]); })],
+["§2. Сокращение алгебраических дробей", any(
+  () => { const a = R(2, 25); return Q(`Сократите: (x² − ${a * a}) / (x − ${a})`, `x + ${a}`, [`x − ${a}`, `x + ${a * a}`, "x", `x² − ${a}`]); },
+  () => { const k = R(2, 9), c = R(2, 9), p = R(3, 7), q = R(1, p - 1); return Q(`Сократите: ${k * c}x${sup(p)} / (${k}x${q > 1 ? sup(q) : ""})`, poly([c, "x" + (p - q > 1 ? sup(p - q) : "")]), [poly([c, "x" + sup(p + q)]), poly([k * c - k === c ? c + 2 : k * c - k, "x" + (p - q > 1 ? sup(p - q) : "")]), poly([c + 1, "x" + sup(p)])]); })],
+["§3. Общий знаменатель дробей", () => {
+  const a = R(2, 12), b = R(2, 12), p = R(1, 4), q = R(1, 4), t = (c, k) => `${c === 1 ? "" : c}x${k > 1 ? sup(k) : ""}`;
+  const L = lcm(a, b), M = Math.max(p, q);
+  return Q(`Наименьший общий знаменатель дробей 1/(${t(a, p)}) и 1/(${t(b, q)})`, t(L, M), [t(a * b * 2, p + q), t(L, p + q), t(gcd(a, b), Math.min(p, q)), t(L * 2, M), t(L, M + 1)]);
+}],
+["§4. Сложение и вычитание алгебраических дробей", any(
+  () => { const a = R(2, 20), b = R(2, 20); return Q(`Выполните: ${a}/x + ${b}/x`, `${a + b}/x`, [`${a + b}/(2x)`, `${a + b}/x²`, `${a * b}/x`, `${a + b + 1}/x`]); },
+  () => { const a = R(1, 12), b = R(1, 12), k = R(2, 6), t = a * k + b, d = gcd(t, k); const f = (u, v) => (v === 1 ? `${u}/x` : `${u}/(${v}x)`); return Q(`Выполните: ${a}/x + ${b}/(${k}x)`, f(t / d, k / d), [f(a + b, k + 1), f(a + b, k), f(t, 2 * k), f(t + 1, k)]); })],
+["§5. Умножение и деление алгебраических дробей", any(
+  () => { const a = R(2, 9), b = R(2, 9); return Q(`Выполните: (x/${a}) · (${a * b}/x²)`, `${b}/x`, [`${b}x`, `${a * b}/x`, `${b}/x²`]); },
+  () => { const a = R(2, 12), b = R(2, 9); return Q(`Выполните: (${a * b}/x) : (${a}/x³)`, `${b}x²`, [`${b}/x²`, `${b}x⁴`, `${a * a * b}/x⁴`]); })],
+["§6. Тождественные преобразования", any(
+  () => { const a = R(2, 15); return Q(`Упростите: (x² + ${2 * a}x + ${a * a}) / (x + ${a})`, `x + ${a}`, [`x − ${a}`, `x + ${2 * a}`, `x + ${a * a}`, `x + ${a + 1}`]); },
+  () => { const a = R(2, 15), k = R(2, 9); return Q(`Упростите: (${k}x + ${k * a}) / (x² − ${a * a})`, `${k}/(x − ${a})`, [`${k}/(x + ${a})`, `${k * a}/(x − ${a})`, `${k}/x`]); })],
+["§7. Функция y = k/x", any(
+  () => { const x = NZ(-12, 12), y = NZ(-12, 12); return N(`Дана функция y = ${n(x * y)}/x. Найдите y при x = ${n(x)}`, y, [-y, x * y]); },
+  () => { const x = NZ(-12, 12), y = NZ(-12, 12); return N(`График y = k/x проходит через точку (${n(x)}; ${n(y)}). Найдите k`, x * y, [-x * y, x + y]); },
+  () => { const k = NZ(-30, 30); return Q(`В каких четвертях расположен график y = ${n(k)}/x?`, k > 0 ? "I и III" : "II и IV", ["I и III", "II и IV", "I и II", "III и IV"]); })],
+["§8. Арифметический корень n-й степени", any(
+  () => { const k = R(2, 4), a = R(2, k === 2 ? 30 : k === 3 ? 10 : 6); const s = k === 2 ? "√" : k === 3 ? "∛" : "∜"; return N(`Вычислите: ${s}${a ** k}`, a, [a * k, a + 2]); },
+  () => { const a = R(2, 12), b = R(2, 12); return N(`Вычислите: ∛${a ** 3} + √${b * b}`, a + b, [a * b, a * a + b]); })],
+["§9. Степень с рациональным показателем", any(
+  () => { const r = R(2, 6), q = pick([2, 3]), p = R(1, 3); return N(`Вычислите: ${r ** q}^(${p}/${q})`, r ** p, [r ** q * p / q, r ** (p + 1)]); },
+  () => { const a = R(2, 9), k = R(1, 3); return Fr(`Вычислите: ${a}${sup(-k)}`, 1, a ** k, [[-(a ** k), 1], [-a * k, 1], [1, a * k + 1]]); })],
+["§10. Упрощение выражений со степенями", () => {
+  const d = pick([2, 3, 4, 5, 6]), p = R(1, 11), q = R(1, 11), op = pick(["·", ":"]);
+  const pow = (u, v) => { const t = F(u, v); return t === "0" ? "1" : t === "1" ? "a" : "a^(" + t + ")"; };
+  const e = x => pow(x, d);
+  const res = op === "·" ? p + q : p - q;
+  return Q(`Упростите: ${e(p)} ${op} ${e(q)}`, e(res), [e(op === "·" ? p - q || 1 : p + q), pow(p * q, d * d), e(res + 1), e(res + 2), pow(res, 2 * d)]);
+}],
+["§11. Числовые неравенства", any(
+  () => { const b = R(2, 7), d = R(2, 9); let a = R(1, 12), c = R(1, 12); while (a * d === c * b) c++; return Q(`Сравните: ${a}/${b} и ${c}/${d}`, a * d > c * b ? "первое число больше" : "второе число больше", ["первое число больше", "второе число больше", "числа равны", "сравнить нельзя"]); },
+  () => { const d = NZ(-20, 20); return Q(`Известно, что a − b = ${n(d)}. Что верно?`, d > 0 ? "a > b" : "a < b", ["a > b", "a < b", "a = b", "a = −b"]); })],
+["§12. Свойства числовых неравенств", () => {
+  const k = NZ(-15, 15), s = pick([">", "<"]), mul = pick([true, false]);
+  const res = mul && k < 0 ? flip[s] : s;
+  const t = (z) => mul ? `${n(k)}a ${z} ${n(k)}b` : `a ${sign(k)} ${z} b ${sign(k)}`;
+  return Q(`Дано a ${s} b. Какое неравенство верно?`.replace("?", mul ? ` (обе части умножают на ${n(k)})?` : ` (к обеим частям прибавляют ${n(k)})?`), t(res), [t(flip[res]), t("="), t(res === ">" ? "≤" : "≥")]);
+}],
+["§13. Сложение и умножение неравенств", () => {
+  const a = R(1, 20), b = a + R(1, 10), c = R(1, 20), d = c + R(1, 10), mul = pick([true, false]);
+  const f = (l, h) => `${l} < ${mul ? "xy" : "x + y"} < ${h}`;
+  return Q(`Дано ${a} < x < ${b} и ${c} < y < ${d}. Оцените ${mul ? "xy" : "x + y"}`, mul ? f(a * c, b * d) : f(a + c, b + d), mul ? [f(a * d, b * c), f(a + c, b + d), f(a * c, b * d + 1)] : [f(a + d, b + c), f(a * c, b * d), f(a + c - 1, b + d)]);
+}],
+["§14. Возведение неравенств в степень", () => {
+  const a = R(1, 14), b = a + R(1, 9), k = pick([2, 3]);
+  const f = (l, h) => `${l} < x${sup(k)} < ${h}`;
+  return Q(`Дано ${a} < x < ${b}. Оцените x${sup(k)}`, f(a ** k, b ** k), [f(a * k, b * k), f(a, b ** k), f(a ** k, b * k), f(a ** (k + 1), b ** (k + 1)), f(a ** k + 1, b ** k), f(a ** k, b ** k + 1)]);
+}],
+["§15. Неравенства с одним неизвестным", () => {
+  const x = NZ(-15, 15), a = NZ(-9, 9), b = NZ(-20, 20), s = pick([">", "<", "≥", "≤"]);
+  const res = a > 0 ? s : flip[s];
+  return Q(`Решите: ${lin(a, b)} ${s} ${n(a * x + b)}`, ineq(res, n(x)), [ineq(flip[res], n(x)), ineq(res, n(-x)), ineq(flip[res], n(-x))]);
+}],
+["§16. Системы неравенств и числовые промежутки", () => {
+  const a = R(-20, 15), b = a + R(2, 12), L = pick([true, false]), Rt = pick([true, false]);
+  const f = (l, r, x = a, y = b) => `${l ? "[" : "("}${n(x)}; ${n(y)}${r ? "]" : ")"}`;
+  return Q(`Решение системы: x ${L ? "≥" : ">"} ${n(a)} и x ${Rt ? "≤" : "<"} ${n(b)}`, f(L, Rt), [f(!L, Rt), f(L, !Rt), f(!L, !Rt)]);
+}],
+["§17. Модуль числа: уравнения и неравенства", any(
+  () => { const a = NZ(-15, 15), b = R(1, 15); return Q(`Решите: |x ${sign(-a)}| = ${b}`, roots(a - b, a + b), [roots(-a - b, -a + b), `x = ${n(a + b)}`, roots(-b, b), roots(a - b, a + b + 1)]); },
+  () => { const a = R(2, 30), s = pick(["<", ">"]); const inside = `−${a} < x < ${a}`, outside = `x < −${a} или x > ${a}`; return Q(`Решите: |x| ${s} ${a}`, s === "<" ? inside : outside, [inside, outside, `x ${s} ${a}`, `x ${s} −${a}`]); })],
+["§18–19. Приближения и погрешность", () => {
+  const x = R(101, 999) / 100, a = Math.round(x * 10) / 10 || 1, y = clean(x) === clean(a) ? x + 0.03 : x;
+  const d = Math.abs(y - a);
+  return N(`Точное значение ${n(y)}, приближённое ${n(a)}. Найдите абсолютную погрешность`, d, [d * 10, y + a, d + 0.01]);
+}],
+["§20. Округление чисел", () => {
+  const v = R(10001, 99999), [k, name] = pick([[100, "десятых"], [10, "сотых"], [1000, "целых"]]);
+  const x = v / 1000, unit = k === 1000 ? 1 : 1 / k;
+  const ans = Math.floor(v / 1000 / unit + 0.5 + 1e-9) * unit;
+  return N(`Округлите ${n(x)} до ${name}`, ans, [ans + unit, ans - unit, ans + 2 * unit]);
+}],
+["§21. Относительная погрешность", () => {
+  const a = pick([10, 20, 25, 40, 50, 100, 200, 250, 400, 500]), d = pick([1, 2, 4, 5]), r = d / a * 100;
+  return N(`Приближённое значение ${a}, абсолютная погрешность ${d}. Найдите относительную погрешность`, r, [d * a / 100, r * 10, r / 10], "%");
+}],
+["§22. Квадратные уравнения и их корни", any(
+  () => { const a = R(2, 30); return Q(`Решите: x² = ${a * a}`, roots(-a, a), [`x = ${a}`, `x = −${a}`, roots(-a * a, a * a), "нет корней"]); },
+  () => { const [p, q] = twoRoots(); return Q(`Какое число является корнем уравнения ${poly([1, "x²"], [-(p + q), "x"], [p * q, ""])} = 0?`, n(p), [-p, -q, p + q, p * q, p + 1, p - 1].filter(v => v !== p && v !== q).map(n)); })],
+["§23. Неполные квадратные уравнения", any(
+  () => { const b = NZ(-25, 25); return Q(`Решите: ${poly([1, "x²"], [b, "x"])} = 0`, roots(0, -b), [roots(0, b), `x = ${n(-b)}`, roots(-b, b)]); },
+  () => { const a = R(2, 9), r = R(2, 15); return Q(`Решите: ${a}x² − ${a * r * r} = 0`, roots(-r, r), [`x = ${r}`, roots(-r * r, r * r), "нет корней"]); })],
+["§24. Формулы корней квадратного уравнения", any(
+  () => { const a = R(1, 5), b = NZ(-12, 12), c = NZ(-9, 9); const D = b * b - 4 * a * c; return N(`Найдите дискриминант: ${poly([a, "x²"], [b, "x"], [c, ""])} = 0`, D, [b * b + 4 * a * c, b - 4 * a * c]); },
+  () => { const [p, q] = twoRoots(); return Q(`Решите: ${poly([1, "x²"], [-(p + q), "x"], [p * q, ""])} = 0`, roots(p, q), rootWrong(p, q)); })],
+["§25. Теорема Виета и разложение на множители", any(
+  () => { const [p, q] = twoRoots(), sum = pick([true, false]); return N(`Найдите ${sum ? "сумму" : "произведение"} корней: ${poly([1, "x²"], [-(p + q), "x"], [p * q, ""])} = 0`, sum ? p + q : p * q, [sum ? -(p + q) : -p * q, sum ? p * q : p + q]); },
+  () => { const [p, q] = twoRoots(), f = (u, v) => `(x ${sign(-u)})(x ${sign(-v)})`; return Q(`Разложите на множители: ${poly([1, "x²"], [-(p + q), "x"], [p * q, ""])}`, f(p, q), [f(-p, -q), f(p, -q), f(-p, q)]); })],
+["§26. Биквадратные уравнения", () => {
+  const a = R(1, 8), b = a + R(1, 6), f = (...v) => "±" + v.join("; ±");
+  return Q(`Решите: ${poly([1, "x⁴"], [-(a * a + b * b), "x²"], [a * a * b * b, ""])} = 0`, f(a, b), [f(a * a, b * b), `${a}; ${b}`, f(a, b + 1), f(a + 1, b)]);
+}],
+["§27. Задачи на квадратные уравнения", any(
+  () => { const a = R(3, 25), d = R(1, 10); return N(`Площадь прямоугольника ${a * (a + d)} см², одна сторона на ${d} см больше другой. Найдите меньшую сторону`, a, [a + d, a + 2], " см"); },
+  () => { const a = R(3, 40); return N(`Произведение двух последовательных натуральных чисел равно ${a * (a + 1)}. Найдите меньшее`, a, [a + 1]); })],
+["§28. Представление данных", () => {
+  const v = Array.from({ length: 8 }, () => R(2, 5)), m = pick([2, 3, 4, 5]), k = v.filter(x => x === m).length;
+  if (pick([true, false])) return N(`Оценки: ${v.join(", ")}. Чему равна частота оценки ${m}?`, k, [m, v.length]);
+  return N(`Данные: ${v.join(", ")}. Найдите размах`, Math.max(...v) - Math.min(...v), [Math.max(...v), v.length]);
+}],
+["§29. Среднее значение, мода, медиана", () => {
+  const kind = pick(["mean", "mode", "median"]);
+  if (kind === "mean") { const m = R(10, 60), d = R(1, 8), e = R(1, 8); const v = shuffle([m - d, m + d, m - e, m + e, m]); return N(`Найдите среднее арифметическое: ${v.join(", ")}`, m, [m + d, 5 * m]); }
+  if (kind === "mode") { const s = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4); const v = shuffle([...s, s[0], s[0]]); return N(`Найдите моду: ${v.join(", ")}`, s[0], s.slice(1)); }
+  const set = new Set(); while (set.size < 5) set.add(R(1, 60)); const v = [...set], o = [...v].sort((x, y) => x - y); return N(`Найдите медиану: ${v.join(", ")}`, o[2], [v[2], o[1], o[3]]);
+}],
+["§30. Комбинаторика: метод перебора", any(
+  () => { const k = R(3, 40); return N(`Сколькими способами можно выбрать 2 учеников из ${k}?`, k * (k - 1) / 2, [k * (k - 1), 2 * k]); },
+  () => { const k = R(3, 9); return N(`Сколько двузначных чисел с разными цифрами можно составить из цифр от 1 до ${k}?`, k * (k - 1), [k * k, 2 * k]); })],
+["§31. Основной закон комбинаторики", any(
+  () => { const a = R(2, 12), b = R(2, 12); return N(`Есть ${a} рубашек и ${b} брюк. Сколько разных комплектов можно составить?`, a * b, [a + b, a * b * 2]); },
+  () => { const a = R(2, 6), b = R(2, 6), c = R(2, 6); return N(`Из A в B ведут ${a} дорог, из B в C — ${b}, из C в D — ${c}. Сколько маршрутов из A в D?`, a * b * c, [a + b + c, a * b + c]); })]
+];
+
+const TOPICS = { "5": T5, "6": T6, "8": T8 };
+
+// составить тест: topic = номер темы или -1 (все темы вперемешку)
+function makeTest(grade, topic, count) {
+  const list = TOPICS[grade];
+  const gens = topic < 0 ? shuffle(list) : [list[topic]];
+  const seen = new Set(), result = [];
+  for (let i = 0; result.length < count && i < count * 40; i++) {
+    const [name, gen] = gens[i % gens.length];
+    const item = gen();
+    if (seen.has(item.q)) continue;
+    seen.add(item.q);
+    result.push({ topic: name, text: item.q, correct: item.c, options: shuffle([item.c, ...item.w]) });
+  }
+  return shuffle(result);
+}
+
+/* ===== ИНТЕРФЕЙС ===== */
+const $ = id => document.getElementById(id);
+let grade = null, studentName = "", topic = -1, count = 10, questions = [], index = 0, chosen = null, log = [];
+
+function show(screen) {
+  ["start", "quiz", "result", "login", "teacher"].forEach(id => $(id).classList.toggle("hidden", id !== screen));
+  document.body.classList.toggle("wide", screen === "teacher");
+  window.scrollTo(0, 0);
+}
+function checkStart() { $("startBtn").disabled = !(grade && studentName.trim()); }
+function renderNameField() {
+  const list = grade ? STUDENTS[grade] : [];
+  let field;
+  if (list.length) {
+    field = document.createElement("select");
+    field.add(new Option("— выберите имя —", ""));
+    list.forEach(x => field.add(new Option(x, x)));
+    if (!list.includes(studentName)) studentName = "";
+  } else {
+    field = document.createElement("input");
+    field.placeholder = "Например: Али Каримов";
+    field.maxLength = 40;
+  }
+  field.id = "name";
+  field.value = studentName;
+  field.oninput = () => { studentName = field.value; checkStart(); };
+  $("nameBox").replaceChildren(field);
+}
+function renderTopics() {
+  const select = $("topic");
+  select.replaceChildren();
+  select.disabled = !grade;
+  if (!grade) { select.add(new Option("— сначала выберите класс —", -1)); return; }
+  select.add(new Option("Все темы вперемешку", -1));
+  TOPICS[grade].forEach(([name], i) => select.add(new Option(name, i)));
+}
+Object.keys(TOPICS).forEach(g => {
+  const b = document.createElement("button");
+  b.append(Object.assign(document.createElement("b"), { textContent: g }), Object.assign(document.createElement("span"), { textContent: "класс" }));
+  b.onclick = () => {
+    grade = g;
+    [...$("classes").children].forEach(x => x.classList.toggle("selected", x === b));
+    renderNameField();
+    renderTopics();
+    checkStart();
+  };
+  $("classes").appendChild(b);
+});
+renderNameField();
+renderTopics();
+
+function start() {
+  topic = Number($("topic").value);
+  count = Number($("count").value);
+  questions = makeTest(grade, topic, count);
+  index = 0;
+  log = [];
+  show("quiz");
+  renderQuestion();
+}
+$("startBtn").onclick = start;
+$("retryBtn").onclick = start;
+
+function renderQuestion() {
+  const q = questions[index];
+  chosen = null;
+  $("who").textContent = studentName.trim() + ", " + grade + " класс";
+  $("counter").textContent = "Вопрос " + (index + 1) + " из " + questions.length;
+  $("progress").style.width = (index / questions.length * 100) + "%";
+  $("topicName").textContent = q.topic;
+  $("question").textContent = q.text;
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = index === questions.length - 1 ? "Завершить" : "Далее";
+  $("answers").replaceChildren(...q.options.map(option => {
+    const b = document.createElement("button");
+    b.textContent = option;
+    b.onclick = () => {
+      chosen = option;
+      [...$("answers").children].forEach(x => x.classList.toggle("selected", x === b));
+      $("nextBtn").disabled = false;
+    };
+    return b;
+  }));
+}
+$("nextBtn").onclick = () => {
+  const q = questions[index];
+  log.push({ topic: q.topic, text: q.text, chosen, correct: q.correct });
+  index++;
+  index < questions.length ? renderQuestion() : finish();
+};
+$("exitBtn").onclick = () => show("start");
+
+function finish() {
+  const right = log.filter(a => a.chosen === a.correct).length;
+  const percent = Math.round(right / log.length * 100);
+  const mark = percent >= 90 ? 5 : percent >= 70 ? 4 : percent >= 50 ? 3 : 2;
+  $("resultTitle").textContent = studentName.trim() + ", тест завершён!";
+  $("score").textContent = right + " / " + log.length;
+  $("ring").style.setProperty("--p", percent);
+  $("mark").textContent = percent + "% · Оценка: " + mark;
+  $("review").replaceChildren(...log.map((a, i) => {
+    const ok = a.chosen === a.correct;
+    const div = document.createElement("div");
+    div.className = "item" + (ok ? "" : " wrong");
+    div.style.whiteSpace = "pre-line";
+    div.textContent = (i + 1) + ". " + a.text + "\nВаш ответ: " + a.chosen + (ok ? "" : "\nПравильный ответ: " + a.correct);
+    return div;
+  }));
+  show("result");
+  saveResult(right, percent);
+}
+$("againBtn").onclick = () => show("start");
+
+/* ===== СОХРАНЕНИЕ РЕЗУЛЬТАТОВ ===== */
+const KEY = "mathResults";
+let memory = [];
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return memory; }
+}
+function storeLocal(list) {
+  memory = list;
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+}
+async function api(data) {
+  const response = await fetch(SERVER_URL, { method: "POST", body: JSON.stringify(data) });
+  const answer = await response.json();
+  if (!answer.ok) throw new Error(answer.error || "Ошибка сервера");
+  return answer;
+}
+// отправляет всё, что ещё не дошло до сервера
+let sending = null;
+function sync() {
+  if (!SERVER_URL) return Promise.resolve();
+  sending = (sending || Promise.resolve()).catch(() => {}).then(async () => {
+    for (const r of loadLocal().filter(x => !x.sent)) {
+      await api({ action: "save", result: r });
+      storeLocal(loadLocal().map(x => x.id === r.id ? { ...x, sent: true } : x));
+    }
+  });
+  return sending;
+}
+function saveResult(right, percent) {
+  const topics = {};
+  log.forEach(a => {
+    const t = topics[a.topic] || (topics[a.topic] = [0, 0]);
+    if (a.chosen === a.correct) t[0]++;
+    t[1]++;
+  });
+  storeLocal([...loadLocal(), {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    date: new Date().toISOString(), name: studentName.trim().replace(/\s+/g, " "), grade,
+    topic: topic < 0 ? "Все темы" : TOPICS[grade][topic][0],
+    right, total: log.length, percent, topics
+  }]);
+  if (!SERVER_URL) { $("saveStatus").textContent = "Результат сохранён на этом устройстве."; return; }
+  $("saveStatus").textContent = "Отправляем результат учителю…";
+  sync().then(() => $("saveStatus").textContent = "Результат отправлен учителю ✓")
+        .catch(() => $("saveStatus").textContent = "Нет связи. Результат отправится при следующем открытии сайта.");
+}
+
+/* ===== КАБИНЕТ УЧИТЕЛЯ ===== */
+let results = [], openStudent = null, temporary = false;
+
+const el = (tag, text = "", cls = "") => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const pct = (right, total) => total ? Math.round(right / total * 100) : 0;
+const level = p => p >= 70 ? "good" : p >= 50 ? "mid" : "low";
+const day = iso => new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const keyOf = (grade, name) => grade + "|" + name.trim().replace(/\s+/g, " ").toLowerCase().replace(/ё/g, "е");
+
+function badge(p) { return el("span", p + "%", "badge " + level(p)); }
+function meter(p) {
+  const box = el("div", "", "meter"), fill = el("div", "", level(p));
+  fill.style.width = p + "%";
+  box.append(fill);
+  return box;
+}
+function table(head, rows) {
+  const wrap = el("div", "", "scroll"), t = el("table"), h = el("tr");
+  head.forEach(x => h.append(el("th", x)));
+  t.append(h, ...rows);
+  wrap.append(t);
+  return wrap;
+}
+function row(cells) {
+  const tr = el("tr");
+  cells.forEach(c => { const td = el("td"); td.append(c instanceof Node ? c : String(c)); tr.append(td); });
+  return tr;
+}
+
+function students() {
+  const map = new Map();
+  const add = (grade, name) => {
+    const k = keyOf(grade, name);
+    if (!map.has(k)) map.set(k, { key: k, grade: String(grade), name, tests: [], right: 0, total: 0 });
+    return map.get(k);
+  };
+  Object.entries(STUDENTS).forEach(([g, list]) => list.forEach(x => add(g, x)));
+  results.forEach(r => {
+    const s = add(r.grade, r.name);
+    s.tests.push(r);
+    s.right += r.right;
+    s.total += r.total;
+  });
+  return [...map.values()];
+}
+
+function filtered() {
+  const g = $("fGrade").value, text = $("fSearch").value.trim().toLowerCase();
+  return students().filter(s => (!g || s.grade === g) && s.name.toLowerCase().includes(text));
+}
+
+function renderTeacher() {
+  const list = filtered();
+  const sort = $("fSort").value;
+  const score = s => s.total ? pct(s.right, s.total) : -1;
+  list.sort((a, b) => sort === "best" ? score(b) - score(a) : sort === "worst" ? (score(a) < 0) - (score(b) < 0) || score(a) - score(b) : a.name.localeCompare(b.name, "ru"));
+
+  const tests = list.flatMap(s => s.tests);
+  const sum = key => list.reduce((acc, s) => acc + s[key], 0);
+  $("tiles").replaceChildren(...[
+    ["Учеников", list.length],
+    ["Пройдено тестов", tests.length],
+    ["Средняя успеваемость", sum("total") ? pct(sum("right"), sum("total")) + "%" : "—"],
+    ["Нужна помощь (ниже 50%)", list.filter(s => s.total && score(s) < 50).length]
+  ].map(([title, value]) => {
+    const tile = el("div", "", "tile");
+    tile.append(el("b", value), el("span", title));
+    return tile;
+  }));
+
+  if (!list.length) {
+    $("studentTable").replaceChildren(el("p", "Результатов пока нет.", "muted"));
+  } else {
+    $("studentTable").replaceChildren(table(["Ученик", "Класс", "Тестов", "Успеваемость", "Последний тест"], list.map(s => {
+      const link = el("button", s.name, "link");
+      link.onclick = () => { openStudent = s.key; renderTeacher(); $("detail").scrollIntoView({ behavior: "smooth" }); };
+      let grade = el("span", "нет тестов", "muted");
+      if (s.total) { grade = el("div"); grade.append(badge(score(s)), meter(score(s))); }
+      const last = s.tests.map(t => t.date).sort().pop();
+      return row([link, s.grade, s.tests.length, grade, last ? day(last) : "—"]);
+    })));
+  }
+
+  // темы: сначала самые слабые
+  const topics = {};
+  tests.forEach(r => Object.entries(r.topics || {}).forEach(([name, [right, total]]) => {
+    const k = r.grade + " кл. · " + name;
+    const t = topics[k] || (topics[k] = [0, 0]);
+    t[0] += right;
+    t[1] += total;
+  }));
+  const weak = Object.entries(topics).sort((a, b) => pct(...a[1]) - pct(...b[1])).slice(0, 7);
+  $("weak").replaceChildren(...(weak.length ? [el("h2", "Самые трудные темы"), table(["Тема", "Вопросов", "Верно"], weak.map(([name, t]) => row([name, t[1], badge(pct(...t))])))] : []));
+
+  renderDetail(list.find(s => s.key === openStudent));
+}
+
+function renderDetail(s) {
+  if (!s || !s.total) { $("detail").replaceChildren(...(s ? [el("h2", s.name + ": тестов пока нет")] : [])); return; }
+  const topics = {};
+  s.tests.forEach(r => Object.entries(r.topics || {}).forEach(([name, [right, total]]) => {
+    const t = topics[name] || (topics[name] = [0, 0]);
+    t[0] += right;
+    t[1] += total;
+  }));
+  const history = [...s.tests].sort((a, b) => b.date.localeCompare(a.date));
+  $("detail").replaceChildren(
+    el("h2", `${s.name}, ${s.grade} класс: ${pct(s.right, s.total)}%`),
+    table(["Тема", "Верно", "Процент"], Object.entries(topics).sort((a, b) => pct(...a[1]) - pct(...b[1])).map(([name, t]) => row([name, t[0] + " из " + t[1], badge(pct(...t))]))),
+    el("h3", "История тестов"),
+    table(["Дата", "Тест", "Баллы", "Процент"], history.map(r => row([day(r.date), r.topic, r.right + " / " + r.total, badge(r.percent)])))
+  );
+}
+
+async function loadResults(login, password) {
+  if (SERVER_URL) {
+    await sync().catch(() => {});
+    const answer = await api({ action: "list", login, password });
+    results = answer.results;
+    temporary = answer.temporary;
+  } else {
+    if (login !== TEACHER.login || password !== TEACHER.password) throw new Error("Неверный логин или пароль");
+    results = loadLocal();
+  }
+}
+
+let credentials = null;
+$("teacherBtn").onclick = () => { $("loginError").textContent = ""; show("login"); };
+$("loginBack").onclick = () => show("start");
+$("loginForm").onsubmit = async event => {
+  event.preventDefault();
+  const login = $("tLogin").value.trim().replace(/\s+/g, " "), password = $("tPassword").value;
+  $("loginError").textContent = "Проверяем…";
+  try {
+    await loadResults(login, password);
+  } catch (e) {
+    $("loginError").textContent = e instanceof TypeError ? "Нет связи с сервером" : e.message;
+    return;
+  }
+  credentials = [login, password];
+  openStudent = null;
+  $("tPassword").value = "";
+  $("sourceNote").textContent = SERVER_URL ? (temporary ? "ВНИМАНИЕ: база данных не подключена, результаты могут пропасть. Задайте MONGODB_URI." : "Результаты со всех устройств.") : "Показаны только результаты, сохранённые на этом устройстве.";
+  $("clearBtn").classList.toggle("hidden", !!SERVER_URL);
+  show("teacher");
+  renderTeacher();
+};
+$("fGrade").onchange = $("fSort").onchange = $("fSearch").oninput = renderTeacher;
+$("refreshBtn").onclick = async () => {
+  try { await loadResults(...credentials); renderTeacher(); } catch (e) { alert("Не удалось обновить: " + e.message); }
+};
+$("logoutBtn").onclick = () => { credentials = null; results = []; show("start"); };
+$("clearBtn").onclick = () => {
+  if (!confirm("Удалить ВСЕ результаты на этом устройстве? Вернуть их будет нельзя.")) return;
+  storeLocal([]);
+  results = [];
+  openStudent = null;
+  renderTeacher();
+};
+$("csvBtn").onclick = () => {
+  const safe = v => '"' + String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"';
+  const rows = [["Ученик", "Класс", "Тестов", "Верно", "Всего", "Процент"]].concat(
+    filtered().map(s => [s.name, s.grade, s.tests.length, s.right, s.total, s.total ? pct(s.right, s.total) : ""]));
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(safe).join(";")).join("\r\n")], { type: "text/csv" }));
+  a.download = "uspevaemost.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+sync().catch(() => {});
+</script>
+</body>
+</html>
